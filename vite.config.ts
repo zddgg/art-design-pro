@@ -1,15 +1,16 @@
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import path from 'path'
 import { fileURLToPath } from 'url'
 import vueDevTools from 'vite-plugin-vue-devtools'
-import viteCompression from 'vite-plugin-compression'
+import { compression } from 'vite-plugin-compression2'
 import Components from 'unplugin-vue-components/vite'
 import AutoImport from 'unplugin-auto-import/vite'
 import ElementPlus from 'unplugin-element-plus/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import tailwindcss from '@tailwindcss/vite'
 // import { visualizer } from 'rollup-plugin-visualizer'
+
+const resolvePath = (paths: string) => fileURLToPath(new URL(paths, import.meta.url))
 
 export default ({ mode }: { mode: string }) => {
   const root = process.cwd()
@@ -47,7 +48,6 @@ export default ({ mode }: { mode: string }) => {
       }
     },
     build: {
-      target: 'es2015',
       outDir: 'dist',
       chunkSizeWarningLimit: 2000,
       minify: 'terser',
@@ -58,11 +58,6 @@ export default ({ mode }: { mode: string }) => {
           // 生产环境去除 debugger
           drop_debugger: true
         }
-      },
-      dynamicImportVarsOptions: {
-        warnOnError: true,
-        exclude: [],
-        include: ['src/views/**/*.vue']
       }
     },
     plugins: [
@@ -88,14 +83,11 @@ export default ({ mode }: { mode: string }) => {
       ElementPlus({
         useSource: true
       }),
-      // 压缩
-      viteCompression({
-        verbose: false, // 是否在控制台输出压缩结果
-        disable: false, // 是否禁用
-        algorithm: 'gzip', // 压缩算法
-        ext: '.gz', // 压缩后的文件名后缀
+      // 压缩(gzip + brotli)
+      compression({
         threshold: 10240, // 只有大小大于该值的资源会被处理 10240B = 10KB
-        deleteOriginFile: false // 压缩后是否删除原文件
+        deleteOriginalAssets: false, // 压缩后是否删除原文件
+        logLevel: 'silent' // 不在控制台输出压缩结果
       }),
       vueDevTools()
       // 打包分析
@@ -149,8 +141,4 @@ export default ({ mode }: { mode: string }) => {
       }
     }
   })
-}
-
-function resolvePath(paths: string) {
-  return path.resolve(__dirname, paths)
 }

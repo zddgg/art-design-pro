@@ -1,28 +1,33 @@
 {
   "compilerOptions": {
     "target": "esnext",
-    "module": "esnext",
-    "moduleResolution": "node",
+    "module": "preserve",
+    "moduleResolution": "bundler",
     "strict": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
     "jsx": "preserve",
     "sourceMap": true,
     "resolveJsonModule": true,
     "esModuleInterop": true,
-    "lib": ["esnext", "dom"],
+    "lib": ["esnext", "dom", "dom.iterable"],
     "types": ["vite/client", "node", "element-plus/global"],
     "skipLibCheck": true,
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "@views/*": ["src/views/*"],
-      "@imgs/*": ["src/assets/images/*"],
-      "@icons/*": ["src/assets/icons/*"],
-      "@utils/*": ["src/utils/*"],
-      "@stores/*": ["src/store/*"],
-      "@plugins/*": ["src/plugins/*"],
-      "@styles/*": ["src/assets/styles/*"]
+      "@/*": ["./src/*"],
+      "@views/*": ["./src/views/*"],
+      "@imgs/*": ["./src/assets/images/*"],
+      "@icons/*": ["./src/assets/icons/*"],
+      "@utils/*": ["./src/utils/*"],
+      "@stores/*": ["./src/store/*"],
+      "@plugins/*": ["./src/plugins/*"],
+      "@styles/*": ["./src/assets/styles/*"],
+      // @wangeditor/editor-for-vue 的 exports 未暴露 types，用 paths 直连其自带声明
+      "@wangeditor/editor-for-vue": [
+        "./node_modules/@wangeditor/editor-for-vue/dist/src/index.d.ts"
+      ]
     }
   },
-  "include": ["src/**/*", "src/**/*.ts", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue"],
-  "exclude": ["node_modules", "dist", "**/*.js"]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
 }

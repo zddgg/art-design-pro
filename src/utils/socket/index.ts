@@ -23,7 +23,7 @@ export default class WebSocketClient {
   private reconnectAttempts: number = 0 // 当前重连次数
 
   // 消息队列 - 缓存连接建立前的消息
-  private messageQueue: Array<string | ArrayBufferLike | Blob | ArrayBufferView> = []
+  private messageQueue: Array<string | Blob | ArrayBuffer | ArrayBufferView<ArrayBuffer>> = []
 
   // 定时器
   private detectionTimer: NodeJS.Timeout | null = null
@@ -140,7 +140,10 @@ export default class WebSocketClient {
   }
 
   // 发送消息 - 增加消息队列
-  send(data: string | ArrayBufferLike | Blob | ArrayBufferView, immediate: boolean = false): void {
+  send(
+    data: string | Blob | ArrayBuffer | ArrayBufferView<ArrayBuffer>,
+    immediate: boolean = false
+  ): void {
     // 如果要求立即发送且未连接，则直接报错
     if (immediate && (!this.ws || this.ws.readyState !== WebSocket.OPEN)) {
       console.error('WebSocket未连接，无法立即发送消息')
