@@ -136,19 +136,16 @@ declare namespace Api {
     >
   }
 
-  /** 动态 Tab 微前端壳系统 */
+  /** 动态看板（Dyboard）微前端壳系统 */
   namespace DyBoard {
     /** 版本状态机 */
     type ReleaseStatus = 'UPLOADING' | 'READY' | 'PUBLISHED' | 'ARCHIVED' | 'FAILED'
 
-    /** 标准角色码 */
-    type CanonicalRole = 'TAB_ADMIN' | 'TAB_VIEWER' | 'PLATFORM_ADMIN'
-
-    /** 用户侧 Tab 列表项（GET /api/tabs） */
-    interface TabListItem {
-      /** Tab 唯一标识 */
+    /** 用户侧看板列表项（GET /api/dyboards） */
+    interface DyboardListItem {
+      /** 看板唯一标识 */
       key: string
-      /** Tab 名称 */
+      /** 看板名称 */
       name: string
       /** 排序值 */
       sortOrder: number
@@ -158,14 +155,14 @@ declare namespace Api {
       version: number
     }
 
-    /** 管理端 Tab 完整配置（GET /admin/api/tabs） */
-    interface TabConfig {
+    /** 管理端看板完整配置（GET /admin/api/dyboards） */
+    interface DyboardConfig {
       id: number
       key: string
       name: string
       sortOrder: number
-      /** 允许访问的标准角色，空数组 = 公开 */
-      allowedRoles: CanonicalRole[]
+      /** 允许访问的看板角色码（dyboard_role.code），空数组 = 公开 */
+      allowedRoles: string[]
       enabled: boolean
       /** 当前发布版本号，null = 未发布 */
       currentReleaseNo: number | null
@@ -176,17 +173,17 @@ declare namespace Api {
       deleted: boolean
     }
 
-    /** Tab 新建/编辑参数 */
-    type TabConfigParams = Partial<
-      Pick<TabConfig, 'key' | 'name' | 'sortOrder' | 'allowedRoles' | 'enabled'>
+    /** 看板新建/编辑参数 */
+    type DyboardConfigParams = Partial<
+      Pick<DyboardConfig, 'key' | 'name' | 'sortOrder' | 'allowedRoles' | 'enabled'>
     >
 
-    /** 版本记录（tab_release） */
-    interface TabRelease {
+    /** 版本记录（dyboard_release） */
+    interface DyboardRelease {
       id: number
-      tabKey: string
+      dyboardKey: string
       releaseNo: number
-      /** OSS 对象键 tabs/{tab_key}/{release_no}/index.html */
+      /** OSS 对象键 dyboards/{dyboard_key}/{release_no}/index.html */
       ossKey: string
       /** SHA-256 内容哈希 */
       contentHash: string
@@ -206,29 +203,18 @@ declare namespace Api {
       warnings: string[]
     }
 
-    /** 角色映射（role_mapping） */
-    interface RoleItem {
+    /** 看板角色（独立于系统角色，GET /admin/api/dyboards/roles） */
+    interface DyboardRoleItem {
       id: number
-      /** 角色码，如 TAB_ADMIN / TAB_VIEWER */
+      /** 角色码，如 AREA_MANAGER / TEAM_LEADER */
       code: string
-      /** 角色名称 */
+      /** 角色名称，如 区经 */
       name: string
       /** 角色描述 */
       description: string
-      /** 内置角色不可删除 */
-      builtIn: boolean
+      /** 排序值 */
+      sortOrder: number
       enabled: boolean
-      createdAt: string
-    }
-
-    /** 认证交换响应（POST /api/auth/callback） */
-    interface AuthCallbackResponse {
-      token: string
-      user: {
-        platformSubject: string
-        displayName: string
-      }
-      canonicalRoles: CanonicalRole[]
     }
   }
 }

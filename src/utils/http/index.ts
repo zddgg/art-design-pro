@@ -65,7 +65,12 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.request.use(
   (request: InternalAxiosRequestConfig) => {
     const { accessToken } = useUserStore()
-    if (accessToken) request.headers.set('Authorization', accessToken)
+    if (accessToken) {
+      request.headers.set(
+        'Authorization',
+        accessToken.startsWith('Bearer ') ? accessToken : `Bearer ${accessToken}`
+      )
+    }
 
     if (request.data && !(request.data instanceof FormData) && !request.headers['Content-Type']) {
       request.headers.set('Content-Type', 'application/json')
@@ -83,6 +88,10 @@ axiosInstance.interceptors.request.use(
 /** 响应拦截器 */
 axiosInstance.interceptors.response.use(
   (response: AxiosResponse<BaseResponse>) => {
+    // 非 JSON 响应（如 HTML 原文流）不经 ApiResult 解包，直接透传
+    const contentType = response.headers?.['content-type']
+    if (!contentType || !String(contentType).includes('application/json')) return response
+
     const { code, msg } = response.data
     if (code === ApiStatus.success) return response
     if (code === ApiStatus.unauthorized) handleUnauthorizedError(msg)
@@ -181,6 +190,10 @@ async function request<T = any>(config: ExtendedAxiosRequestConfig): Promise<T> 
     if (config.showSuccessMessage && res.data.msg) {
       showSuccess(res.data.msg)
     }
+
+    // 非 JSON 响应（HTML 原文等）直接返回原始数据
+    const payload = res.data as unknown
+    if (typeof payload === 'string') return payload as T
 
     return res.data.data as T
   } catch (error) {

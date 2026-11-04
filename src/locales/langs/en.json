@@ -229,10 +229,8 @@
     },
     "dyboard": {
       "title": "Dynamic Dashboard",
-      "shell": "Dashboard Home",
       "boardManage": "Board Management",
-      "versionManage": "Version Management",
-      "roleManage": "Role Management"
+      "roleManage": "Board Roles"
     },
     "widgets": {
       "title": "Components",

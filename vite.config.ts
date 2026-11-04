@@ -1,7 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'url'
-import vueDevTools from 'vite-plugin-vue-devtools'
 import { compression } from 'vite-plugin-compression2'
 import Components from 'unplugin-vue-components/vite'
 import AutoImport from 'unplugin-auto-import/vite'
@@ -29,6 +28,11 @@ export default ({ mode }: { mode: string }) => {
       port: Number(VITE_PORT),
       proxy: {
         '/api': {
+          target: VITE_API_PROXY_URL,
+          changeOrigin: true
+        },
+        // 管理端接口前缀（/admin/api/**），与 /api 一并代理到后端
+        '/admin': {
           target: VITE_API_PROXY_URL,
           changeOrigin: true
         }
@@ -88,8 +92,8 @@ export default ({ mode }: { mode: string }) => {
         threshold: 10240, // 只有大小大于该值的资源会被处理 10240B = 10KB
         deleteOriginalAssets: false, // 压缩后是否删除原文件
         logLevel: 'silent' // 不在控制台输出压缩结果
-      }),
-      vueDevTools()
+      })
+      // vueDevTools()
       // 打包分析
       // visualizer({
       //   open: true,

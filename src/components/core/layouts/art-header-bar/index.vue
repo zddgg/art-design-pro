@@ -90,6 +90,7 @@
         <!-- 国际化按钮 -->
         <ElDropdown
           @command="changeLanguage"
+          trigger="click"
           popper-class="langDropDownStyle"
           v-if="shouldShowLanguage"
         >

@@ -1,116 +1,116 @@
 /**
- * 动态 Tab 微前端壳系统 API
+ * 动态看板（Dyboard）微前端壳系统 API
  *
- * 当前为假数据实现（内存 mock），函数签名与《动态看板项目设计.md》§9 接口一一对应。
- * 后端就绪后，将函数体替换为 request.get/post 调用即可，页面层无需改动。
+ * 函数签名对应后端接口，对接 Spring Boot 后端：
+ * - 用户侧：/api/dyboards（Bearer token 鉴权）
+ * - 管理端：/admin/api/**（PLATFORM_ADMIN 角色）
  */
-import * as mock from '@/mock/dyboard'
+import request from '@/utils/http'
 
-// ==================== 认证（§9.1） ====================
+// ==================== 看板（用户侧） ====================
+
+/** 获取当前用户可见看板列表（GET /api/dyboards） */
+export function fetchDyboards(): Promise<{ dyboards: Api.DyBoard.DyboardListItem[] }> {
+  return request.get<{ dyboards: Api.DyBoard.DyboardListItem[] }>({ url: '/api/dyboards' })
+}
 
 /**
- * 来源系统登录交换（POST /api/auth/callback）
- * 壳页面启动时若 URL 携带 code/source，调用此接口换取壳 token
+ * 获取看板 HTML 内容（GET /api/dyboards/{key}/content?v=N）
+ * 后端返回 text/html 原文（非 JSON 包装），HTTP 层已透传为字符串
+ * @param dyboardKey 看板标识
+ * @param version 版本号，仅用于前端缓存区分，服务端始终返回当前发布版本
  */
-export function fetchAuthCallback(
-  code: string,
-  source: string
-): Promise<Api.DyBoard.AuthCallbackResponse> {
-  return mock.delay().then(() => ({
-    token: `mock-jwt-${source}-${code.slice(0, 6)}-${Date.now().toString(36)}`,
-    user: { platformSubject: 'u_10001', displayName: '张三' },
-    canonicalRoles: mock.CURRENT_CANONICAL_ROLES
-  }))
-}
-
-// ==================== Tab（用户侧，§9.2） ====================
-
-/** 获取当前用户可见 Tab 列表（GET /api/tabs） */
-export function fetchTabs(): Promise<{ tabs: Api.DyBoard.TabListItem[] }> {
-  return mock.delay().then(() => ({ tabs: mock.getVisibleTabs(mock.CURRENT_CANONICAL_ROLES) }))
-}
-
-/** 获取 Tab HTML 内容（GET /api/tabs/{key}/content?v=N），返回 HTML 文本 */
-export function fetchTabContent(tabKey: string): Promise<string> {
-  return mock.delay(320).then(() => {
-    const content = mock.getTabContent(tabKey)
-    if (content === null) {
-      throw Object.assign(new Error('Tab 不存在或未发布'), { code: 'TAB_NOT_FOUND', status: 404 })
-    }
-    return content
+export function fetchDyboardContent(dyboardKey: string, version?: number): Promise<string> {
+  return request.get<string>({
+    url: `/api/dyboards/${dyboardKey}/content`,
+    params: version !== undefined ? { v: version } : undefined,
+    showErrorMessage: false
   })
 }
 
 // ==================== 管理端（§9.3） ====================
 
-/** Tab 列表（含配置详情） */
-export function fetchAdminTabs(): Promise<Api.DyBoard.TabConfig[]> {
-  return mock.delay().then(() => mock.listTabs())
+/** 看板列表（含配置详情，GET /admin/api/dyboards） */
+export function fetchAdminDyboards(): Promise<Api.DyBoard.DyboardConfig[]> {
+  return request.get<Api.DyBoard.DyboardConfig[]>({ url: '/admin/api/dyboards' })
 }
 
-/** 新建 Tab */
-export function createTab(params: Api.DyBoard.TabConfigParams): Promise<void> {
-  return mock.delay().then(() => mock.createTab(params))
+/** 新建看板（POST /admin/api/dyboards） */
+export function createDyboard(params: Api.DyBoard.DyboardConfigParams): Promise<void> {
+  return request.post<void>({ url: '/admin/api/dyboards', params })
 }
 
-/** 修改 Tab（名称/排序/角色/启用） */
-export function updateTab(key: string, params: Api.DyBoard.TabConfigParams): Promise<void> {
-  return mock.delay().then(() => mock.updateTab(key, params))
+/** 修改看板（名称/排序/角色/启用，PUT /admin/api/dyboards/{key}） */
+export function updateDyboard(key: string, params: Api.DyBoard.DyboardConfigParams): Promise<void> {
+  return request.put<void>({ url: `/admin/api/dyboards/${key}`, params })
 }
 
-/** 删除 Tab（软删） */
-export function deleteTab(key: string): Promise<void> {
-  return mock.delay().then(() => mock.deleteTab(key))
+/** 删除看板（软删，DELETE /admin/api/dyboards/{key}） */
+export function deleteDyboard(key: string): Promise<void> {
+  return request.del<void>({ url: `/admin/api/dyboards/${key}` })
 }
 
-/** 版本列表 */
-export function fetchReleases(tabKey: string): Promise<Api.DyBoard.TabRelease[]> {
-  return mock.delay().then(() => mock.listReleases(tabKey))
-}
-
-/** 上传 HTML 新版本（POST /admin/api/tabs/{key}/releases，multipart） */
-export function uploadRelease(
-  tabKey: string,
-  file: { name: string; type: string; size: number; content: string }
-): Promise<Api.DyBoard.UploadReleaseResult> {
-  return mock.delay(600).then(() => mock.uploadRelease(tabKey, file))
-}
-
-/** 发布 / 回滚（POST /admin/api/tabs/{key}/releases/{id}/publish） */
-export function publishRelease(tabKey: string, releaseId: number): Promise<void> {
-  return mock.delay().then(() => mock.publishRelease(tabKey, releaseId))
-}
-
-/** 获取指定版本 HTML 内容（预览，管理员鉴权） */
-export function fetchReleasePreview(tabKey: string, releaseNo: number): Promise<string> {
-  return mock.delay().then(() => {
-    const content = mock.getReleaseContent(tabKey, releaseNo)
-    if (content === null) throw new Error('版本内容不存在')
-    return content
+/** 版本列表（GET /admin/api/dyboards/{key}/releases） */
+export function fetchReleases(dyboardKey: string): Promise<Api.DyBoard.DyboardRelease[]> {
+  return request.get<Api.DyBoard.DyboardRelease[]>({
+    url: `/admin/api/dyboards/${dyboardKey}/releases`
   })
 }
 
-/** 角色列表 */
-export function fetchRoles(): Promise<Api.DyBoard.RoleItem[]> {
-  return mock.delay().then(() => mock.listRoles())
+/** 上传 HTML 新版本（multipart: file + note，POST /admin/api/dyboards/{key}/releases） */
+export function uploadRelease(
+  dyboardKey: string,
+  file: File,
+  note?: string
+): Promise<Api.DyBoard.UploadReleaseResult> {
+  const formData = new FormData()
+  formData.append('file', file)
+  if (note) formData.append('note', note)
+  return request.post<Api.DyBoard.UploadReleaseResult>({
+    url: `/admin/api/dyboards/${dyboardKey}/releases`,
+    data: formData,
+    timeout: 60000
+  })
 }
 
-/** 新建角色 */
-export function createRole(
-  params: Omit<Api.DyBoard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
-): Promise<void> {
-  return mock.delay().then(() => mock.createRole(params))
+/** 发布 / 回滚（移动单指针，POST /admin/api/dyboards/{key}/releases/{releaseId}/publish） */
+export function publishRelease(dyboardKey: string, releaseId: number): Promise<void> {
+  return request.post<void>({
+    url: `/admin/api/dyboards/${dyboardKey}/releases/${releaseId}/publish`
+  })
 }
 
-/** 修改角色 */
-export function updateRole(
-  id: number,
-  params: Omit<Api.DyBoard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
-): Promise<void> {
-  return mock.delay().then(() => mock.updateRole(id, params))
+/** 获取指定版本 HTML 内容（预览，管理员鉴权，返回 text/html 原文） */
+export function fetchReleasePreview(dyboardKey: string, releaseNo: number): Promise<string> {
+  return request.get<string>({
+    url: `/admin/api/dyboards/${dyboardKey}/releases/${releaseNo}/content`,
+    showErrorMessage: false
+  })
 }
 
-/** 删除角色（内置角色不可删除） */
-export function deleteRole(id: number): Promise<void> {
-  return mock.delay().then(() => mock.deleteRole(id))
+// ==================== 看板角色（/admin/api/dyboards/roles） ====================
+
+/**
+ * 看板角色列表（独立于系统角色，按 sortOrder 升序）
+ * 初始由后端种子化 5 个：AREA_MANAGER/TEAM_LEADER/SALES_PROMOTE/ECOLOGY/T2_AGENT
+ */
+export function fetchDyboardRoles(): Promise<Api.DyBoard.DyboardRoleItem[]> {
+  return request.get<Api.DyBoard.DyboardRoleItem[]>({ url: '/admin/api/dyboards/roles' })
+}
+
+export type DyboardRoleUpsertParams = Omit<Api.DyBoard.DyboardRoleItem, 'id'>
+
+/** 新建看板角色（POST /admin/api/dyboards/roles） */
+export function createDyboardRole(params: DyboardRoleUpsertParams): Promise<void> {
+  return request.post<void>({ url: '/admin/api/dyboards/roles', params })
+}
+
+/** 修改看板角色（PUT /admin/api/dyboards/roles/{id}） */
+export function updateDyboardRole(id: number, params: DyboardRoleUpsertParams): Promise<void> {
+  return request.put<void>({ url: `/admin/api/dyboards/roles/${id}`, params })
+}
+
+/** 删除看板角色（逻辑删除，DELETE /admin/api/dyboards/roles/{id}） */
+export function deleteDyboardRole(id: number): Promise<void> {
+  return request.del<void>({ url: `/admin/api/dyboards/roles/${id}` })
 }
