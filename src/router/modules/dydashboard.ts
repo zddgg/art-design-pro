@@ -4,7 +4,7 @@ import { AppRouteRecord } from '@/types/router'
  * 动态看板（动态 Tab 微前端壳系统）路由模块
  *
  * - console：用户侧壳页面（动态 Tab 栏 + iframe srcdoc 注入）
- * - admin/*：后台管理页（Tab 管理 / 版本管理 / 角色映射 / 用户管理）
+ * - admin/*：后台管理页（看板管理 / 版本管理 / 角色管理）
  */
 export const dydashboardRoutes: AppRouteRecord = {
   name: 'Dydashboard',
@@ -28,11 +28,11 @@ export const dydashboardRoutes: AppRouteRecord = {
       }
     },
     {
-      path: 'tab-manage',
-      name: 'DyTabManage',
-      component: '/dydashboard/admin/tab-manage',
+      path: 'board-manage',
+      name: 'DyBoardManage',
+      component: '/dydashboard/admin/board-manage',
       meta: {
-        title: 'menus.dydashboard.tabManage',
+        title: 'menus.dydashboard.boardManage',
         icon: 'ri:list-settings-line',
         keepAlive: false
       }
@@ -48,22 +48,12 @@ export const dydashboardRoutes: AppRouteRecord = {
       }
     },
     {
-      path: 'role-mapping',
-      name: 'DyRoleMapping',
-      component: '/dydashboard/admin/role-mapping',
+      path: 'role-manage',
+      name: 'DyRoleManage',
+      component: '/dydashboard/admin/role-manage',
       meta: {
-        title: 'menus.dydashboard.roleMapping',
+        title: 'menus.dydashboard.roleManage',
         icon: 'ri:key-2-line',
-        keepAlive: false
-      }
-    },
-    {
-      path: 'user-manage',
-      name: 'DyUserManage',
-      component: '/dydashboard/admin/user-manage',
-      meta: {
-        title: 'menus.dydashboard.userManage',
-        icon: 'ri:user-settings-line',
         keepAlive: false
       }
     }

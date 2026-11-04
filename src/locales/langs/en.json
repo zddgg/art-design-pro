@@ -230,10 +230,9 @@
     "dydashboard": {
       "title": "Dynamic Dashboard",
       "shell": "Dashboard Home",
-      "tabManage": "Tab Management",
+      "boardManage": "Board Management",
       "versionManage": "Version Management",
-      "roleMapping": "Role Mapping",
-      "userManage": "User Management"
+      "roleManage": "Role Management"
     },
     "widgets": {
       "title": "Components",

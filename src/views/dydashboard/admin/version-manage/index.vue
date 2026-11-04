@@ -5,10 +5,10 @@
       <!-- 顶部：Tab 选择 + 上传 -->
       <div class="toolbar">
         <div class="toolbar-left">
-          <span class="toolbar-label">目标 Tab：</span>
+          <span class="toolbar-label">目标看板：</span>
           <ElSelect
             v-model="selectedTabKey"
-            placeholder="请选择 Tab"
+            placeholder="请选择看板"
             style="width: 240px"
             @change="handleTabChange"
           >

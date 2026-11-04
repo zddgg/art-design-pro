@@ -1,11 +1,11 @@
-<!-- Tab 管理：CRUD / 排序 / 角色配置 / 启用开关 -->
+<!-- 看板管理：CRUD / 排序 / 角色配置 / 启用开关 -->
 <template>
   <div class="tab-manage-page art-full-height">
     <ElCard class="art-table-card">
       <ArtTableHeader v-model:columns="columnChecks" :loading="loading" @refresh="refreshData">
         <template #left>
           <ElSpace wrap>
-            <ElButton @click="showDialog('add')" v-ripple>新建 Tab</ElButton>
+            <ElButton @click="showDialog('add')" v-ripple>新建看板</ElButton>
           </ElSpace>
         </template>
       </ArtTableHeader>
@@ -22,12 +22,12 @@
       <!-- 新建/编辑弹窗 -->
       <ElDialog
         v-model="dialogVisible"
-        :title="dialogType === 'add' ? '新建 Tab' : '编辑 Tab'"
+        :title="dialogType === 'add' ? '新建看板' : '编辑看板'"
         width="520px"
         :close-on-click-modal="false"
       >
         <ElForm ref="formRef" :model="formData" :rules="rules" label-width="90px">
-          <ElFormItem label="Tab 标识" prop="key">
+          <ElFormItem label="看板标识" prop="key">
             <ElInput
               v-model="formData.key"
               :disabled="dialogType === 'edit'"
@@ -35,7 +35,7 @@
               maxlength="64"
             />
           </ElFormItem>
-          <ElFormItem label="Tab 名称" prop="name">
+          <ElFormItem label="看板名称" prop="name">
             <ElInput v-model="formData.name" placeholder="显示名称，如 销售报表" maxlength="128" />
           </ElFormItem>
           <ElFormItem label="排序值" prop="sortOrder">
@@ -79,7 +79,7 @@
   import type { FormInstance, FormRules } from 'element-plus'
   import { DialogType } from '@/types'
 
-  defineOptions({ name: 'DyTabManage' })
+  defineOptions({ name: 'DyBoardManage' })
 
   /** 标准角色选项 */
   const CANONICAL_ROLES: Array<{ value: Api.DyDashboard.CanonicalRole; label: string }> = [
@@ -142,7 +142,7 @@
       apiParams: { current: 1, size: 20 },
       columnsFactory: () => [
         { type: 'index', width: 60, label: '序号' },
-        { prop: 'key', label: 'Tab 标识', width: 140 },
+        { prop: 'key', label: '看板标识', width: 140 },
         { prop: 'name', label: '名称', width: 160 },
         { prop: 'sortOrder', label: '排序', width: 80, sortable: true },
         {
@@ -253,7 +253,7 @@
 
   /** 删除 Tab（软删） */
   const handleDelete = (row: Api.DyDashboard.TabConfig) => {
-    ElMessageBox.confirm(`确定删除 Tab「${row.name}」吗？删除后用户将不可见。`, '删除 Tab', {
+    ElMessageBox.confirm(`确定删除看板「${row.name}」吗？删除后用户将不可见。`, '删除看板', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'

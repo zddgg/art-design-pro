@@ -14,9 +14,10 @@ export function delay(ms = 260): Promise<void> {
 /** 生成模拟的当前登录用户标准角色 */
 export const CURRENT_CANONICAL_ROLES: Api.DyDashboard.CanonicalRole[] = ['TAB_ADMIN', 'TAB_VIEWER']
 
-// ==================== Tab 配置 ====================
+// ==================== 看板配置 ====================
 
 let nextTabId = 4
+
 const tabs: Api.DyDashboard.TabConfig[] = [
   {
     id: 1,
@@ -121,7 +122,7 @@ const releases: Api.DyDashboard.TabRelease[] = [
     tabKey: 'ops',
     releaseNo: 4,
     ossKey: 'tabs/ops/4/index.html',
-    contentHash: 'bd7bd4fdb4bbdb4db4bdb4bdb4bdb4bdb4bdb4bdb4bdb4bdb4bdb4bdb4bdb4bd',
+    contentHash: 'bd7bd4fdb4bbdb4db4bdb4bdb4bdb4bdb4bdb4bdb4bdb4bdb4bdb4bdb4bd',
     fileSize: 40128,
     status: 'READY',
     uploadedBy: 'lisi',
@@ -147,104 +148,37 @@ const releases: Api.DyDashboard.TabRelease[] = [
 /** 上传后新增版本的 HTML 内容（tabKey/releaseNo → html），模拟 OSS 对象 */
 const uploadedContents = new Map<string, string>()
 
-// ==================== 角色映射 ====================
+// ==================== 角色 ====================
 
-let nextMappingId = 5
+let nextRoleId = 4
 
-const roleMappings: Api.DyDashboard.RoleMapping[] = [
+const roles: Api.DyDashboard.RoleItem[] = [
   {
     id: 1,
-    source: 'feishu',
-    sourceRole: '运营组成员',
-    canonicalRole: 'TAB_VIEWER',
+    code: 'TAB_ADMIN',
+    name: '看板管理员',
+    description: '可查看并管理授权范围内的看板',
+    builtIn: true,
+    enabled: true,
     createdAt: '2026-09-01 10:00:00'
   },
   {
     id: 2,
-    source: 'feishu',
-    sourceRole: '运营管理员',
-    canonicalRole: 'TAB_ADMIN',
+    code: 'TAB_VIEWER',
+    name: '看板查看者',
+    description: '仅可查看授权范围内的看板',
+    builtIn: true,
+    enabled: true,
     createdAt: '2026-09-01 10:00:00'
   },
   {
     id: 3,
-    source: 'dingtalk',
-    sourceRole: 'data_viewer',
-    canonicalRole: 'TAB_VIEWER',
-    createdAt: '2026-09-15 11:30:00'
-  },
-  {
-    id: 4,
-    source: 'dingtalk',
-    sourceRole: 'data_admin',
-    canonicalRole: 'TAB_ADMIN',
-    createdAt: '2026-09-15 11:30:00'
-  }
-]
-
-/** 来源系统列表（GET /admin/api/auth-sources） */
-export const AUTH_SOURCES = ['feishu', 'dingtalk', 'wecom']
-
-// ==================== 用户 ====================
-
-const users: Api.DyDashboard.AdminUser[] = [
-  {
-    id: 1,
-    platformSubject: 'u_10001',
-    displayName: '张三',
-    status: 1,
-    identities: [
-      { source: 'feishu', sourceSubject: 'ou_zhangsan001' },
-      { source: 'dingtalk', sourceSubject: 'dt_zhangsan' }
-    ],
-    canonicalRoles: ['TAB_ADMIN', 'PLATFORM_ADMIN'],
-    grantedBy: 'system',
-    grantedAt: '2026-09-01 10:05:00',
-    createdAt: '2026-09-01 10:05:00'
-  },
-  {
-    id: 2,
-    platformSubject: 'u_10002',
-    displayName: '李四',
-    status: 1,
-    identities: [{ source: 'feishu', sourceSubject: 'ou_lisi002' }],
-    canonicalRoles: ['TAB_VIEWER'],
-    grantedBy: '张三',
-    grantedAt: '2026-09-10 14:00:00',
-    createdAt: '2026-09-10 14:00:00'
-  },
-  {
-    id: 3,
-    platformSubject: 'u_10003',
-    displayName: '王五',
-    status: 1,
-    identities: [{ source: 'dingtalk', sourceSubject: 'dt_wangwu' }],
-    canonicalRoles: ['TAB_ADMIN'],
-    grantedBy: '张三',
-    grantedAt: '2026-09-12 09:30:00',
-    createdAt: '2026-09-12 09:30:00'
-  },
-  {
-    id: 4,
-    platformSubject: 'u_10004',
-    displayName: '赵六',
-    status: 1,
-    identities: [{ source: 'feishu', sourceSubject: 'ou_zhaoliu004' }],
-    canonicalRoles: [],
-    grantedBy: '',
-    grantedAt: '',
-    createdAt: '2026-10-01 18:20:00'
-  },
-  {
-    id: 5,
-    platformSubject: 'u_10005',
-    displayName: '钱七',
-    status: 0,
-    identities: [{ source: 'wecom', sourceSubject: 'wx_qianqi' }],
-    canonicalRoles: ['TAB_VIEWER'],
-    grantedBy: '张三',
-    grantedAt: '2026-10-15 10:00:00',
-    createdAt: '2026-10-15 10:00:00'
+    code: 'PLATFORM_ADMIN',
+    name: '平台管理员',
+    description: '可访问后台管理全部功能',
+    builtIn: true,
+    enabled: true,
+    createdAt: '2026-09-01 10:00:00'
   }
 ]
 
@@ -278,7 +212,7 @@ export async function sha256Hex(content: string): Promise<string> {
 // ==================== 用户侧（§9.2） ====================
 
 /**
- * 获取当前用户可见 Tab 列表（模拟 GET /api/tabs，服务端已按角色过滤）
+ * 获取当前用户可见看板列表（模拟 GET /api/tabs，服务端已按角色过滤）
  */
 export function getVisibleTabs(roles: string[]): Api.DyDashboard.TabListItem[] {
   return tabs
@@ -297,8 +231,8 @@ export function getVisibleTabs(roles: string[]): Api.DyDashboard.TabListItem[] {
 }
 
 /**
- * 获取 Tab 当前发布版本的 HTML 内容（模拟 GET /api/tabs/{key}/content）
- * @returns null 表示 Tab 不存在或未发布（对应 404）
+ * 获取看板当前发布版本的 HTML 内容（模拟 GET /api/tabs/{key}/content）
+ * @returns null 表示看板不存在或未发布（对应 404）
  */
 export function getTabContent(tabKey: string): string | null {
   const tab = tabs.find((t) => t.key === tabKey && !t.deleted)
@@ -308,7 +242,7 @@ export function getTabContent(tabKey: string): string | null {
   )
 }
 
-// ==================== 管理端：Tab CRUD（§9.3） ====================
+// ==================== 管理端：看板 CRUD（§9.3） ====================
 
 export async function listTabs(): Promise<Api.DyDashboard.TabConfig[]> {
   return tabs.filter((t) => !t.deleted).sort((a, b) => a.sortOrder - b.sortOrder)
@@ -316,7 +250,7 @@ export async function listTabs(): Promise<Api.DyDashboard.TabConfig[]> {
 
 export async function createTab(params: Api.DyDashboard.TabConfigParams): Promise<void> {
   if (tabs.some((t) => t.key === params.key && !t.deleted)) {
-    throw new Error(`Tab 标识 "${params.key}" 已存在`)
+    throw new Error(`看板标识 "${params.key}" 已存在`)
   }
   const now = new Date().toLocaleString('zh-CN', { hour12: false }).replaceAll('/', '-')
   tabs.push({
@@ -339,7 +273,7 @@ export async function updateTab(
   params: Api.DyDashboard.TabConfigParams
 ): Promise<void> {
   const tab = tabs.find((t) => t.key === key && !t.deleted)
-  if (!tab) throw new Error('Tab 不存在')
+  if (!tab) throw new Error('看板不存在')
   if (params.name !== undefined) tab.name = params.name
   if (params.sortOrder !== undefined) tab.sortOrder = params.sortOrder
   if (params.allowedRoles !== undefined) tab.allowedRoles = params.allowedRoles
@@ -347,10 +281,10 @@ export async function updateTab(
   tab.updatedAt = new Date().toLocaleString('zh-CN', { hour12: false }).replaceAll('/', '-')
 }
 
-/** 软删 Tab */
+/** 软删看板 */
 export async function deleteTab(key: string): Promise<void> {
   const tab = tabs.find((t) => t.key === key && !t.deleted)
-  if (!tab) throw new Error('Tab 不存在')
+  if (!tab) throw new Error('看板不存在')
   tab.deleted = true
 }
 
@@ -374,7 +308,7 @@ export async function uploadRelease(
   file: { name: string; type: string; size: number; content: string }
 ): Promise<Api.DyDashboard.UploadReleaseResult> {
   const tab = tabs.find((t) => t.key === tabKey && !t.deleted)
-  if (!tab) throw new Error('Tab 不存在')
+  if (!tab) throw new Error('看板不存在')
 
   // MIME 校验
   if (file.type !== 'text/html' && !file.name.endsWith('.html')) {
@@ -415,7 +349,7 @@ export async function uploadRelease(
  */
 export async function publishRelease(tabKey: string, releaseId: number): Promise<void> {
   const tab = tabs.find((t) => t.key === tabKey && !t.deleted)
-  if (!tab) throw new Error('Tab 不存在')
+  if (!tab) throw new Error('看板不存在')
 
   const target = releases.find((r) => r.id === releaseId && r.tabKey === tabKey)
   if (!target) throw new Error('版本不存在')
@@ -435,76 +369,41 @@ export async function publishRelease(tabKey: string, releaseId: number): Promise
   tab.updatedAt = now
 }
 
-// ==================== 管理端：角色映射 ====================
+// ==================== 管理端：角色管理 ====================
 
-export async function listRoleMappings(): Promise<Api.DyDashboard.RoleMapping[]> {
-  return [...roleMappings]
+export async function listRoles(): Promise<Api.DyDashboard.RoleItem[]> {
+  return [...roles]
 }
 
-export async function createRoleMapping(
-  params: Omit<Api.DyDashboard.RoleMapping, 'id' | 'createdAt'>
+export async function createRole(
+  params: Omit<Api.DyDashboard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
 ): Promise<void> {
-  const exists = roleMappings.some(
-    (m) => m.source === params.source && m.sourceRole === params.sourceRole
-  )
-  if (exists) throw new Error('该来源角色映射已存在')
-  roleMappings.push({
-    id: nextMappingId++,
+  if (roles.some((r) => r.code === params.code)) {
+    throw new Error(`角色码 "${params.code}" 已存在`)
+  }
+  roles.push({
+    id: nextRoleId++,
     ...params,
+    builtIn: false,
     createdAt: new Date().toLocaleString('zh-CN', { hour12: false }).replaceAll('/', '-')
   })
 }
 
-export async function updateRoleMapping(
+export async function updateRole(
   id: number,
-  params: Omit<Api.DyDashboard.RoleMapping, 'id' | 'createdAt'>
+  params: Omit<Api.DyDashboard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
 ): Promise<void> {
-  const mapping = roleMappings.find((m) => m.id === id)
-  if (!mapping) throw new Error('映射不存在')
-  mapping.source = params.source
-  mapping.sourceRole = params.sourceRole
-  mapping.canonicalRole = params.canonicalRole
+  const role = roles.find((r) => r.id === id)
+  if (!role) throw new Error('角色不存在')
+  role.name = params.name
+  role.description = params.description
+  role.enabled = params.enabled
 }
 
-export async function deleteRoleMapping(id: number): Promise<void> {
-  const index = roleMappings.findIndex((m) => m.id === id)
-  if (index === -1) throw new Error('映射不存在')
-  roleMappings.splice(index, 1)
-}
-
-// ==================== 管理端：用户管理 ====================
-
-export async function listUsers(): Promise<Api.DyDashboard.AdminUser[]> {
-  return [...users]
-}
-
-/** 手工授予标准角色 */
-export async function grantUserRole(
-  userId: number,
-  role: Api.DyDashboard.CanonicalRole
-): Promise<void> {
-  const user = users.find((u) => u.id === userId)
-  if (!user) throw new Error('用户不存在')
-  if (!user.canonicalRoles.includes(role)) {
-    user.canonicalRoles.push(role)
-    user.grantedBy = 'zhangsan'
-    user.grantedAt = new Date().toLocaleString('zh-CN', { hour12: false }).replaceAll('/', '-')
-  }
-}
-
-/** 回收标准角色 */
-export async function revokeUserRole(
-  userId: number,
-  role: Api.DyDashboard.CanonicalRole
-): Promise<void> {
-  const user = users.find((u) => u.id === userId)
-  if (!user) throw new Error('用户不存在')
-  user.canonicalRoles = user.canonicalRoles.filter((r) => r !== role)
-}
-
-/** 启用 / 禁用用户 */
-export async function setUserStatus(userId: number, status: 0 | 1): Promise<void> {
-  const user = users.find((u) => u.id === userId)
-  if (!user) throw new Error('用户不存在')
-  user.status = status
+/** 删除角色（内置角色不可删除） */
+export async function deleteRole(id: number): Promise<void> {
+  const role = roles.find((r) => r.id === id)
+  if (!role) throw new Error('角色不存在')
+  if (role.builtIn) throw new Error('内置角色不可删除')
+  roles.splice(roles.indexOf(role), 1)
 }

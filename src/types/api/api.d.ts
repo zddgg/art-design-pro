@@ -207,32 +207,17 @@ declare namespace Api {
     }
 
     /** 角色映射（role_mapping） */
-    interface RoleMapping {
+    interface RoleItem {
       id: number
-      /** 来源系统标识：feishu / dingtalk / ... */
-      source: string
-      sourceRole: string
-      canonicalRole: CanonicalRole
-      createdAt: string
-    }
-
-    /** 用户身份（user_identity） */
-    interface UserIdentity {
-      source: string
-      sourceSubject: string
-    }
-
-    /** 用户账号（user_account + 关联数据） */
-    interface AdminUser {
-      id: number
-      platformSubject: string
-      displayName: string
-      /** 1 正常 0 禁用 */
-      status: 0 | 1
-      identities: UserIdentity[]
-      canonicalRoles: CanonicalRole[]
-      grantedBy: string
-      grantedAt: string
+      /** 角色码，如 TAB_ADMIN / TAB_VIEWER */
+      code: string
+      /** 角色名称 */
+      name: string
+      /** 角色描述 */
+      description: string
+      /** 内置角色不可删除 */
+      builtIn: boolean
+      enabled: boolean
       createdAt: string
     }
 

@@ -90,52 +90,27 @@ export function fetchReleasePreview(tabKey: string, releaseNo: number): Promise<
   })
 }
 
-/** 角色映射列表 */
-export function fetchRoleMappings(): Promise<Api.DyDashboard.RoleMapping[]> {
-  return mock.delay().then(() => mock.listRoleMappings())
+/** 角色列表 */
+export function fetchRoles(): Promise<Api.DyDashboard.RoleItem[]> {
+  return mock.delay().then(() => mock.listRoles())
 }
 
-/** 新建角色映射 */
-export function createRoleMapping(
-  params: Omit<Api.DyDashboard.RoleMapping, 'id' | 'createdAt'>
+/** 新建角色 */
+export function createRole(
+  params: Omit<Api.DyDashboard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
 ): Promise<void> {
-  return mock.delay().then(() => mock.createRoleMapping(params))
+  return mock.delay().then(() => mock.createRole(params))
 }
 
-/** 修改角色映射 */
-export function updateRoleMapping(
+/** 修改角色 */
+export function updateRole(
   id: number,
-  params: Omit<Api.DyDashboard.RoleMapping, 'id' | 'createdAt'>
+  params: Omit<Api.DyDashboard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
 ): Promise<void> {
-  return mock.delay().then(() => mock.updateRoleMapping(id, params))
+  return mock.delay().then(() => mock.updateRole(id, params))
 }
 
-/** 删除角色映射 */
-export function deleteRoleMapping(id: number): Promise<void> {
-  return mock.delay().then(() => mock.deleteRoleMapping(id))
-}
-
-/** 用户列表 */
-export function fetchAdminUsers(): Promise<Api.DyDashboard.AdminUser[]> {
-  return mock.delay().then(() => mock.listUsers())
-}
-
-/** 授予标准角色 */
-export function grantUserRole(userId: number, role: Api.DyDashboard.CanonicalRole): Promise<void> {
-  return mock.delay().then(() => mock.grantUserRole(userId, role))
-}
-
-/** 回收标准角色 */
-export function revokeUserRole(userId: number, role: Api.DyDashboard.CanonicalRole): Promise<void> {
-  return mock.delay().then(() => mock.revokeUserRole(userId, role))
-}
-
-/** 启用 / 禁用用户 */
-export function setUserStatus(userId: number, status: 0 | 1): Promise<void> {
-  return mock.delay().then(() => mock.setUserStatus(userId, status))
-}
-
-/** 已注册来源系统列表（GET /admin/api/auth-sources） */
-export function fetchAuthSources(): Promise<string[]> {
-  return mock.delay().then(() => mock.AUTH_SOURCES)
+/** 删除角色（内置角色不可删除） */
+export function deleteRole(id: number): Promise<void> {
+  return mock.delay().then(() => mock.deleteRole(id))
 }
