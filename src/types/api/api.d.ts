@@ -137,7 +137,7 @@ declare namespace Api {
   }
 
   /** 动态 Tab 微前端壳系统 */
-  namespace DyDashboard {
+  namespace DyBoard {
     /** 版本状态机 */
     type ReleaseStatus = 'UPLOADING' | 'READY' | 'PUBLISHED' | 'ARCHIVED' | 'FAILED'
 

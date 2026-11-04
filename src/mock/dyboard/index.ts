@@ -12,13 +12,13 @@ export function delay(ms = 260): Promise<void> {
 }
 
 /** 生成模拟的当前登录用户标准角色 */
-export const CURRENT_CANONICAL_ROLES: Api.DyDashboard.CanonicalRole[] = ['TAB_ADMIN', 'TAB_VIEWER']
+export const CURRENT_CANONICAL_ROLES: Api.DyBoard.CanonicalRole[] = ['TAB_ADMIN', 'TAB_VIEWER']
 
 // ==================== 看板配置 ====================
 
 let nextTabId = 4
 
-const tabs: Api.DyDashboard.TabConfig[] = [
+const tabs: Api.DyBoard.TabConfig[] = [
   {
     id: 1,
     key: 'sales',
@@ -64,7 +64,7 @@ const tabs: Api.DyDashboard.TabConfig[] = [
 
 let nextReleaseId = 104
 
-const releases: Api.DyDashboard.TabRelease[] = [
+const releases: Api.DyBoard.TabRelease[] = [
   {
     id: 101,
     tabKey: 'sales',
@@ -152,7 +152,7 @@ const uploadedContents = new Map<string, string>()
 
 let nextRoleId = 4
 
-const roles: Api.DyDashboard.RoleItem[] = [
+const roles: Api.DyBoard.RoleItem[] = [
   {
     id: 1,
     code: 'TAB_ADMIN',
@@ -214,7 +214,7 @@ export async function sha256Hex(content: string): Promise<string> {
 /**
  * 获取当前用户可见看板列表（模拟 GET /api/tabs，服务端已按角色过滤）
  */
-export function getVisibleTabs(roles: string[]): Api.DyDashboard.TabListItem[] {
+export function getVisibleTabs(roles: string[]): Api.DyBoard.TabListItem[] {
   return tabs
     .filter((tab) => !tab.deleted && tab.enabled && tab.currentReleaseNo !== null)
     .filter(
@@ -244,11 +244,11 @@ export function getTabContent(tabKey: string): string | null {
 
 // ==================== 管理端：看板 CRUD（§9.3） ====================
 
-export async function listTabs(): Promise<Api.DyDashboard.TabConfig[]> {
+export async function listTabs(): Promise<Api.DyBoard.TabConfig[]> {
   return tabs.filter((t) => !t.deleted).sort((a, b) => a.sortOrder - b.sortOrder)
 }
 
-export async function createTab(params: Api.DyDashboard.TabConfigParams): Promise<void> {
+export async function createTab(params: Api.DyBoard.TabConfigParams): Promise<void> {
   if (tabs.some((t) => t.key === params.key && !t.deleted)) {
     throw new Error(`看板标识 "${params.key}" 已存在`)
   }
@@ -268,10 +268,7 @@ export async function createTab(params: Api.DyDashboard.TabConfigParams): Promis
   })
 }
 
-export async function updateTab(
-  key: string,
-  params: Api.DyDashboard.TabConfigParams
-): Promise<void> {
+export async function updateTab(key: string, params: Api.DyBoard.TabConfigParams): Promise<void> {
   const tab = tabs.find((t) => t.key === key && !t.deleted)
   if (!tab) throw new Error('看板不存在')
   if (params.name !== undefined) tab.name = params.name
@@ -290,7 +287,7 @@ export async function deleteTab(key: string): Promise<void> {
 
 // ==================== 管理端：版本管理（§7.3/§7.4） ====================
 
-export async function listReleases(tabKey: string): Promise<Api.DyDashboard.TabRelease[]> {
+export async function listReleases(tabKey: string): Promise<Api.DyBoard.TabRelease[]> {
   return releases.filter((r) => r.tabKey === tabKey).sort((a, b) => b.releaseNo - a.releaseNo)
 }
 
@@ -306,7 +303,7 @@ export function getReleaseContent(tabKey: string, releaseNo: number): string | n
 export async function uploadRelease(
   tabKey: string,
   file: { name: string; type: string; size: number; content: string }
-): Promise<Api.DyDashboard.UploadReleaseResult> {
+): Promise<Api.DyBoard.UploadReleaseResult> {
   const tab = tabs.find((t) => t.key === tabKey && !t.deleted)
   if (!tab) throw new Error('看板不存在')
 
@@ -371,12 +368,12 @@ export async function publishRelease(tabKey: string, releaseId: number): Promise
 
 // ==================== 管理端：角色管理 ====================
 
-export async function listRoles(): Promise<Api.DyDashboard.RoleItem[]> {
+export async function listRoles(): Promise<Api.DyBoard.RoleItem[]> {
   return [...roles]
 }
 
 export async function createRole(
-  params: Omit<Api.DyDashboard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
+  params: Omit<Api.DyBoard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
 ): Promise<void> {
   if (roles.some((r) => r.code === params.code)) {
     throw new Error(`角色码 "${params.code}" 已存在`)
@@ -391,7 +388,7 @@ export async function createRole(
 
 export async function updateRole(
   id: number,
-  params: Omit<Api.DyDashboard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
+  params: Omit<Api.DyBoard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
 ): Promise<void> {
   const role = roles.find((r) => r.id === id)
   if (!role) throw new Error('角色不存在')

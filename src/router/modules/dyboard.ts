@@ -6,22 +6,22 @@ import { AppRouteRecord } from '@/types/router'
  * - console：用户侧壳页面（动态 Tab 栏 + iframe srcdoc 注入）
  * - admin/*：后台管理页（看板管理 / 版本管理 / 角色管理）
  */
-export const dydashboardRoutes: AppRouteRecord = {
-  name: 'Dydashboard',
-  path: '/dydashboard',
+export const dyboardRoutes: AppRouteRecord = {
+  name: 'Dyboard',
+  path: '/dyboard',
   component: '/index/index',
   meta: {
-    title: 'menus.dydashboard.title',
+    title: 'menus.dyboard.title',
     icon: 'ri:layout-dashboard-line',
     roles: ['R_SUPER', 'R_ADMIN']
   },
   children: [
     {
       path: 'console',
-      name: 'DyDashboardShell',
-      component: '/dydashboard/shell',
+      name: 'DyBoardShell',
+      component: '/dyboard/shell',
       meta: {
-        title: 'menus.dydashboard.shell',
+        title: 'menus.dyboard.shell',
         icon: 'ri:apps-line',
         keepAlive: false,
         fixedTab: true
@@ -30,9 +30,9 @@ export const dydashboardRoutes: AppRouteRecord = {
     {
       path: 'board-manage',
       name: 'DyBoardManage',
-      component: '/dydashboard/admin/board-manage',
+      component: '/dyboard/admin/board-manage',
       meta: {
-        title: 'menus.dydashboard.boardManage',
+        title: 'menus.dyboard.boardManage',
         icon: 'ri:list-settings-line',
         keepAlive: false
       }
@@ -40,9 +40,9 @@ export const dydashboardRoutes: AppRouteRecord = {
     {
       path: 'version-manage',
       name: 'DyVersionManage',
-      component: '/dydashboard/admin/version-manage',
+      component: '/dyboard/admin/version-manage',
       meta: {
-        title: 'menus.dydashboard.versionManage',
+        title: 'menus.dyboard.versionManage',
         icon: 'ri:git-branch-line',
         keepAlive: false
       }
@@ -50,9 +50,9 @@ export const dydashboardRoutes: AppRouteRecord = {
     {
       path: 'role-manage',
       name: 'DyRoleManage',
-      component: '/dydashboard/admin/role-manage',
+      component: '/dyboard/admin/role-manage',
       meta: {
-        title: 'menus.dydashboard.roleManage',
+        title: 'menus.dyboard.roleManage',
         icon: 'ri:key-2-line',
         keepAlive: false
       }

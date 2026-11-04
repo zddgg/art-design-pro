@@ -60,13 +60,7 @@
 
 <script setup lang="ts">
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
-  import {
-    createRole,
-    deleteRole,
-    fetchAdminTabs,
-    fetchRoles,
-    updateRole
-  } from '@/api/dy-dashboard'
+  import { createRole, deleteRole, fetchAdminTabs, fetchRoles, updateRole } from '@/api/dyboard'
   import { ElMessage, ElMessageBox, ElSwitch, ElTag } from 'element-plus'
   import type { FormInstance, FormRules } from 'element-plus'
   import type { ColumnOption } from '@/types'
@@ -74,9 +68,9 @@
 
   defineOptions({ name: 'DyRoleManage' })
 
-  const list = ref<Api.DyDashboard.RoleItem[]>([])
+  const list = ref<Api.DyBoard.RoleItem[]>([])
   /** 看板列表：用于计算每个角色可访问的看板 */
-  const boards = ref<Api.DyDashboard.TabConfig[]>([])
+  const boards = ref<Api.DyBoard.TabConfig[]>([])
   const loading = ref(false)
 
   const dialogType = ref<DialogType>('add')
@@ -103,8 +97,7 @@
   /** 计算角色可访问的看板名称列表 */
   const getRoleBoards = (code: string): string[] => {
     const matched = boards.value.filter(
-      (board) =>
-        !board.deleted && board.allowedRoles.includes(code as Api.DyDashboard.CanonicalRole)
+      (board) => !board.deleted && board.allowedRoles.includes(code as Api.DyBoard.CanonicalRole)
     )
     return matched.map((board) => board.name)
   }
@@ -115,7 +108,7 @@
       prop: 'code',
       label: '角色码',
       width: 180,
-      formatter: (row: Api.DyDashboard.RoleItem) =>
+      formatter: (row: Api.DyBoard.RoleItem) =>
         h('div', { class: 'code-cell' }, [
           h('span', { class: 'code-text' }, row.code),
           row.builtIn
@@ -129,7 +122,7 @@
       prop: 'boards',
       label: '可访问看板',
       minWidth: 200,
-      formatter: (row: Api.DyDashboard.RoleItem) => {
+      formatter: (row: Api.DyBoard.RoleItem) => {
         const boardNames = getRoleBoards(row.code)
         if (!boardNames.length) {
           return h('span', { class: 'no-board' }, '暂无')
@@ -144,7 +137,7 @@
       prop: 'enabled',
       label: '状态',
       width: 90,
-      formatter: (row: Api.DyDashboard.RoleItem) =>
+      formatter: (row: Api.DyBoard.RoleItem) =>
         h(ElSwitch, {
           modelValue: row.enabled,
           onChange: (value: string | number | boolean) => handleToggleEnabled(row, Boolean(value))
@@ -156,7 +149,7 @@
       label: '操作',
       width: 120,
       fixed: 'right',
-      formatter: (row: Api.DyDashboard.RoleItem) =>
+      formatter: (row: Api.DyBoard.RoleItem) =>
         h('div', [
           h(ArtButtonTable, { type: 'edit', onClick: () => showDialog('edit', row) }),
           h(ArtButtonTable, {
@@ -180,7 +173,7 @@
   }
 
   /** 启用/禁用开关 */
-  const handleToggleEnabled = async (row: Api.DyDashboard.RoleItem, enabled: boolean) => {
+  const handleToggleEnabled = async (row: Api.DyBoard.RoleItem, enabled: boolean) => {
     try {
       await updateRole(row.id, {
         code: row.code,
@@ -196,7 +189,7 @@
     }
   }
 
-  const showDialog = (type: DialogType, row?: Api.DyDashboard.RoleItem) => {
+  const showDialog = (type: DialogType, row?: Api.DyBoard.RoleItem) => {
     dialogType.value = type
     if (type === 'edit' && row) {
       currentId.value = row.id
@@ -236,7 +229,7 @@
     }
   }
 
-  const handleDelete = (row: Api.DyDashboard.RoleItem) => {
+  const handleDelete = (row: Api.DyBoard.RoleItem) => {
     ElMessageBox.confirm(`确定删除角色「${row.name}」吗？`, '删除角色', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',

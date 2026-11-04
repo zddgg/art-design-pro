@@ -4,7 +4,7 @@
  * 当前为假数据实现（内存 mock），函数签名与《动态看板项目设计.md》§9 接口一一对应。
  * 后端就绪后，将函数体替换为 request.get/post 调用即可，页面层无需改动。
  */
-import * as mock from '@/mock/dy-dashboard'
+import * as mock from '@/mock/dyboard'
 
 // ==================== 认证（§9.1） ====================
 
@@ -15,7 +15,7 @@ import * as mock from '@/mock/dy-dashboard'
 export function fetchAuthCallback(
   code: string,
   source: string
-): Promise<Api.DyDashboard.AuthCallbackResponse> {
+): Promise<Api.DyBoard.AuthCallbackResponse> {
   return mock.delay().then(() => ({
     token: `mock-jwt-${source}-${code.slice(0, 6)}-${Date.now().toString(36)}`,
     user: { platformSubject: 'u_10001', displayName: '张三' },
@@ -26,7 +26,7 @@ export function fetchAuthCallback(
 // ==================== Tab（用户侧，§9.2） ====================
 
 /** 获取当前用户可见 Tab 列表（GET /api/tabs） */
-export function fetchTabs(): Promise<{ tabs: Api.DyDashboard.TabListItem[] }> {
+export function fetchTabs(): Promise<{ tabs: Api.DyBoard.TabListItem[] }> {
   return mock.delay().then(() => ({ tabs: mock.getVisibleTabs(mock.CURRENT_CANONICAL_ROLES) }))
 }
 
@@ -44,17 +44,17 @@ export function fetchTabContent(tabKey: string): Promise<string> {
 // ==================== 管理端（§9.3） ====================
 
 /** Tab 列表（含配置详情） */
-export function fetchAdminTabs(): Promise<Api.DyDashboard.TabConfig[]> {
+export function fetchAdminTabs(): Promise<Api.DyBoard.TabConfig[]> {
   return mock.delay().then(() => mock.listTabs())
 }
 
 /** 新建 Tab */
-export function createTab(params: Api.DyDashboard.TabConfigParams): Promise<void> {
+export function createTab(params: Api.DyBoard.TabConfigParams): Promise<void> {
   return mock.delay().then(() => mock.createTab(params))
 }
 
 /** 修改 Tab（名称/排序/角色/启用） */
-export function updateTab(key: string, params: Api.DyDashboard.TabConfigParams): Promise<void> {
+export function updateTab(key: string, params: Api.DyBoard.TabConfigParams): Promise<void> {
   return mock.delay().then(() => mock.updateTab(key, params))
 }
 
@@ -64,7 +64,7 @@ export function deleteTab(key: string): Promise<void> {
 }
 
 /** 版本列表 */
-export function fetchReleases(tabKey: string): Promise<Api.DyDashboard.TabRelease[]> {
+export function fetchReleases(tabKey: string): Promise<Api.DyBoard.TabRelease[]> {
   return mock.delay().then(() => mock.listReleases(tabKey))
 }
 
@@ -72,7 +72,7 @@ export function fetchReleases(tabKey: string): Promise<Api.DyDashboard.TabReleas
 export function uploadRelease(
   tabKey: string,
   file: { name: string; type: string; size: number; content: string }
-): Promise<Api.DyDashboard.UploadReleaseResult> {
+): Promise<Api.DyBoard.UploadReleaseResult> {
   return mock.delay(600).then(() => mock.uploadRelease(tabKey, file))
 }
 
@@ -91,13 +91,13 @@ export function fetchReleasePreview(tabKey: string, releaseNo: number): Promise<
 }
 
 /** 角色列表 */
-export function fetchRoles(): Promise<Api.DyDashboard.RoleItem[]> {
+export function fetchRoles(): Promise<Api.DyBoard.RoleItem[]> {
   return mock.delay().then(() => mock.listRoles())
 }
 
 /** 新建角色 */
 export function createRole(
-  params: Omit<Api.DyDashboard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
+  params: Omit<Api.DyBoard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
 ): Promise<void> {
   return mock.delay().then(() => mock.createRole(params))
 }
@@ -105,7 +105,7 @@ export function createRole(
 /** 修改角色 */
 export function updateRole(
   id: number,
-  params: Omit<Api.DyDashboard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
+  params: Omit<Api.DyBoard.RoleItem, 'id' | 'createdAt' | 'builtIn'>
 ): Promise<void> {
   return mock.delay().then(() => mock.updateRole(id, params))
 }

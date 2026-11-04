@@ -71,17 +71,17 @@
 
 <script setup lang="ts">
   import { CircleCloseFilled, Loading, RefreshRight } from '@element-plus/icons-vue'
-  import { fetchAuthCallback, fetchTabContent, fetchTabs } from '@/api/dy-dashboard'
+  import { fetchAuthCallback, fetchTabContent, fetchTabs } from '@/api/dyboard'
   import { useUserStore } from '@/store/modules/user'
 
-  defineOptions({ name: 'DyDashboardShell' })
+  defineOptions({ name: 'DyBoardShell' })
 
   const route = useRoute()
   const router = useRouter()
   const userStore = useUserStore()
 
   /** 可见 Tab 列表（后台配置 + 角色过滤后的结果） */
-  const tabs = ref<Api.DyDashboard.TabListItem[]>([])
+  const tabs = ref<Api.DyBoard.TabListItem[]>([])
   const listLoading = ref(false)
 
   /** 当前激活 Tab */

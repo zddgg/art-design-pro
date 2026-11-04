@@ -73,7 +73,7 @@
 
 <script setup lang="ts">
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
-  import { createTab, deleteTab, fetchAdminTabs, updateTab } from '@/api/dy-dashboard'
+  import { createTab, deleteTab, fetchAdminTabs, updateTab } from '@/api/dyboard'
   import { useTable } from '@/hooks/core/useTable'
   import { ElMessage, ElMessageBox, ElSwitch, ElTag } from 'element-plus'
   import type { FormInstance, FormRules } from 'element-plus'
@@ -82,7 +82,7 @@
   defineOptions({ name: 'DyBoardManage' })
 
   /** 标准角色选项 */
-  const CANONICAL_ROLES: Array<{ value: Api.DyDashboard.CanonicalRole; label: string }> = [
+  const CANONICAL_ROLES: Array<{ value: Api.DyBoard.CanonicalRole; label: string }> = [
     { value: 'TAB_ADMIN', label: 'TAB_ADMIN（管理员）' },
     { value: 'TAB_VIEWER', label: 'TAB_VIEWER（查看者）' }
   ]
@@ -110,7 +110,7 @@
     key: '',
     name: '',
     sortOrder: 0,
-    allowedRoles: [] as Api.DyDashboard.CanonicalRole[],
+    allowedRoles: [] as Api.DyBoard.CanonicalRole[],
     enabled: true
   })
 
@@ -148,7 +148,7 @@
         {
           prop: 'allowedRoles',
           label: '访问角色',
-          formatter: (row: Api.DyDashboard.TabConfig) =>
+          formatter: (row: Api.DyBoard.TabConfig) =>
             row.allowedRoles.length
               ? h(
                   'div',
@@ -160,7 +160,7 @@
           prop: 'enabled',
           label: '启用',
           width: 90,
-          formatter: (row: Api.DyDashboard.TabConfig) =>
+          formatter: (row: Api.DyBoard.TabConfig) =>
             h(ElSwitch, {
               modelValue: row.enabled,
               onChange: (value: string | number | boolean) =>
@@ -171,7 +171,7 @@
           prop: 'currentReleaseNo',
           label: '当前版本',
           width: 110,
-          formatter: (row: Api.DyDashboard.TabConfig) =>
+          formatter: (row: Api.DyBoard.TabConfig) =>
             row.currentReleaseNo !== null
               ? h(
                   ElTag,
@@ -186,7 +186,7 @@
           label: '操作',
           width: 120,
           fixed: 'right',
-          formatter: (row: Api.DyDashboard.TabConfig) =>
+          formatter: (row: Api.DyBoard.TabConfig) =>
             h('div', [
               h(ArtButtonTable, { type: 'edit', onClick: () => showDialog('edit', row) }),
               h(ArtButtonTable, { type: 'delete', onClick: () => handleDelete(row) })
@@ -197,7 +197,7 @@
   })
 
   /** 启用/禁用开关 */
-  const handleToggleEnabled = async (row: Api.DyDashboard.TabConfig, enabled: boolean) => {
+  const handleToggleEnabled = async (row: Api.DyBoard.TabConfig, enabled: boolean) => {
     try {
       await updateTab(row.key, { enabled })
       row.enabled = enabled
@@ -209,7 +209,7 @@
   }
 
   /** 打开新建/编辑弹窗 */
-  const showDialog = (type: DialogType, row?: Api.DyDashboard.TabConfig) => {
+  const showDialog = (type: DialogType, row?: Api.DyBoard.TabConfig) => {
     dialogType.value = type
     if (type === 'edit' && row) {
       currentKey.value = row.key
@@ -252,7 +252,7 @@
   }
 
   /** 删除 Tab（软删） */
-  const handleDelete = (row: Api.DyDashboard.TabConfig) => {
+  const handleDelete = (row: Api.DyBoard.TabConfig) => {
     ElMessageBox.confirm(`确定删除看板「${row.name}」吗？删除后用户将不可见。`, '删除看板', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',

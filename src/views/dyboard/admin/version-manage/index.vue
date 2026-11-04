@@ -141,7 +141,7 @@
     fetchReleases,
     publishRelease,
     uploadRelease
-  } from '@/api/dy-dashboard'
+  } from '@/api/dyboard'
   import { ElMessage, ElMessageBox, ElTag } from 'element-plus'
   import type { UploadFile } from 'element-plus'
   import type { ColumnOption } from '@/types'
@@ -150,7 +150,7 @@
 
   /** 版本状态标签配色 */
   const STATUS_CONFIG: Record<
-    Api.DyDashboard.ReleaseStatus,
+    Api.DyBoard.ReleaseStatus,
     { type: 'success' | 'info' | 'warning' | 'danger'; text: string }
   > = {
     PUBLISHED: { type: 'success', text: 'PUBLISHED' },
@@ -160,11 +160,11 @@
     UPLOADING: { type: 'info', text: 'UPLOADING' }
   }
 
-  const tabOptions = ref<Api.DyDashboard.TabConfig[]>([])
+  const tabOptions = ref<Api.DyBoard.TabConfig[]>([])
   const selectedTabKey = ref('')
   const currentTab = computed(() => tabOptions.value.find((t) => t.key === selectedTabKey.value))
 
-  const releases = ref<Api.DyDashboard.TabRelease[]>([])
+  const releases = ref<Api.DyBoard.TabRelease[]>([])
   const loading = ref(false)
 
   /** 上传相关 */
@@ -187,7 +187,7 @@
       prop: 'status',
       label: '状态',
       width: 120,
-      formatter: (row: Api.DyDashboard.TabRelease) => {
+      formatter: (row: Api.DyBoard.TabRelease) => {
         const config = STATUS_CONFIG[row.status]
         return h(ElTag, { type: config.type, size: 'small' }, () => config.text)
       }
@@ -196,12 +196,12 @@
       prop: 'fileSize',
       label: '大小',
       width: 100,
-      formatter: (row: Api.DyDashboard.TabRelease) => `${(row.fileSize / 1024).toFixed(1)} KB`
+      formatter: (row: Api.DyBoard.TabRelease) => `${(row.fileSize / 1024).toFixed(1)} KB`
     },
     {
       prop: 'contentHash',
       label: '内容哈希 (SHA-256)',
-      formatter: (row: Api.DyDashboard.TabRelease) =>
+      formatter: (row: Api.DyBoard.TabRelease) =>
         h(
           'span',
           { class: 'hash-text', title: row.contentHash },
@@ -214,7 +214,7 @@
       prop: 'publishedAt',
       label: '发布时间',
       width: 170,
-      formatter: (row: Api.DyDashboard.TabRelease) => row.publishedAt || '—'
+      formatter: (row: Api.DyBoard.TabRelease) => row.publishedAt || '—'
     },
     { prop: 'note', label: '发布说明', minWidth: 160, showOverflowTooltip: true },
     {
@@ -307,7 +307,7 @@
   }
 
   /** 预览：走 srcdoc 注入链路，不影响线上指针 */
-  const handlePreview = async (row: Api.DyDashboard.TabRelease) => {
+  const handlePreview = async (row: Api.DyBoard.TabRelease) => {
     try {
       previewTabName.value = currentTab.value?.name || row.tabKey
       previewReleaseNo.value = row.releaseNo
@@ -319,7 +319,7 @@
   }
 
   /** 发布 / 回滚（同一动作：移动单指针） */
-  const handlePublish = (row: Api.DyDashboard.TabRelease) => {
+  const handlePublish = (row: Api.DyBoard.TabRelease) => {
     const action = row.status === 'ARCHIVED' ? '回滚' : '发布'
     ElMessageBox.confirm(
       `确定将「${currentTab.value?.name}」${action}到 v${row.releaseNo} 吗？当前线上版本将被归档。`,
