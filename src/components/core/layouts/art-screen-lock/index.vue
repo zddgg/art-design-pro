@@ -110,8 +110,8 @@
   import { Lock, Unlock } from '@element-plus/icons-vue'
   import type { FormInstance, FormRules } from 'element-plus'
   import { useI18n } from 'vue-i18n'
-  import CryptoJS from 'crypto-js'
   import { useUserStore } from '@/store/modules/user'
+  import { decryptLockPassword, encryptLockPassword } from '@/utils/sys/lock-password'
   import { mittBus } from '@/utils/sys'
 
   // 国际化
@@ -323,15 +323,8 @@
 
   // 工具函数
   const verifyPassword = (inputPassword: string, storedPassword: string): boolean => {
-    try {
-      const decryptedPassword = CryptoJS.AES.decrypt(storedPassword, ENCRYPT_KEY).toString(
-        CryptoJS.enc.Utf8
-      )
-      return inputPassword === decryptedPassword
-    } catch (error) {
-      console.error('密码解密失败:', error)
-      return false
-    }
+    const decryptedPassword = decryptLockPassword(storedPassword, ENCRYPT_KEY)
+    return decryptedPassword !== null && inputPassword === decryptedPassword
   }
 
   // 事件处理函数
@@ -353,7 +346,7 @@
 
     await formRef.value.validate((valid, fields) => {
       if (valid) {
-        const encryptedPassword = CryptoJS.AES.encrypt(formData.password, ENCRYPT_KEY).toString()
+        const encryptedPassword = encryptLockPassword(formData.password, ENCRYPT_KEY)
         userStore.setLockStatus(true)
         userStore.setLockPassword(encryptedPassword)
         visible.value = false
