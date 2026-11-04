@@ -227,6 +227,14 @@
       "analysis": "分析页",
       "ecommerce": "电子商务"
     },
+    "dydashboard": {
+      "title": "动态看板",
+      "shell": "看板主页",
+      "tabManage": "Tab 管理",
+      "versionManage": "版本管理",
+      "roleMapping": "角色映射",
+      "userManage": "用户管理"
+    },
     "widgets": {
       "title": "组件中心",
       "icon": "图标",

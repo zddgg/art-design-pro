@@ -227,6 +227,14 @@
       "analysis": "Analysis",
       "ecommerce": "Ecommerce"
     },
+    "dydashboard": {
+      "title": "Dynamic Dashboard",
+      "shell": "Dashboard Home",
+      "tabManage": "Tab Management",
+      "versionManage": "Version Management",
+      "roleMapping": "Role Mapping",
+      "userManage": "User Management"
+    },
     "widgets": {
       "title": "Components",
       "icon": "Icon",

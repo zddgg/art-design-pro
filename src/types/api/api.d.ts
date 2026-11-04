@@ -135,4 +135,115 @@ declare namespace Api {
         }
     >
   }
+
+  /** 动态 Tab 微前端壳系统 */
+  namespace DyDashboard {
+    /** 版本状态机 */
+    type ReleaseStatus = 'UPLOADING' | 'READY' | 'PUBLISHED' | 'ARCHIVED' | 'FAILED'
+
+    /** 标准角色码 */
+    type CanonicalRole = 'TAB_ADMIN' | 'TAB_VIEWER' | 'PLATFORM_ADMIN'
+
+    /** 用户侧 Tab 列表项（GET /api/tabs） */
+    interface TabListItem {
+      /** Tab 唯一标识 */
+      key: string
+      /** Tab 名称 */
+      name: string
+      /** 排序值 */
+      sortOrder: number
+      /** 内容接口地址 */
+      contentUrl: string
+      /** 当前发布版本号（release_no） */
+      version: number
+    }
+
+    /** 管理端 Tab 完整配置（GET /admin/api/tabs） */
+    interface TabConfig {
+      id: number
+      key: string
+      name: string
+      sortOrder: number
+      /** 允许访问的标准角色，空数组 = 公开 */
+      allowedRoles: CanonicalRole[]
+      enabled: boolean
+      /** 当前发布版本号，null = 未发布 */
+      currentReleaseNo: number | null
+      currentReleaseId: number | null
+      createdAt: string
+      updatedAt: string
+      /** 软删标记 */
+      deleted: boolean
+    }
+
+    /** Tab 新建/编辑参数 */
+    type TabConfigParams = Partial<
+      Pick<TabConfig, 'key' | 'name' | 'sortOrder' | 'allowedRoles' | 'enabled'>
+    >
+
+    /** 版本记录（tab_release） */
+    interface TabRelease {
+      id: number
+      tabKey: string
+      releaseNo: number
+      /** OSS 对象键 tabs/{tab_key}/{release_no}/index.html */
+      ossKey: string
+      /** SHA-256 内容哈希 */
+      contentHash: string
+      /** 文件大小（字节） */
+      fileSize: number
+      status: ReleaseStatus
+      uploadedBy: string
+      uploadedAt: string
+      publishedAt: string | null
+      note: string
+    }
+
+    /** 上传结果 */
+    interface UploadReleaseResult {
+      releaseNo: number
+      /** 扫描告警（不阻断） */
+      warnings: string[]
+    }
+
+    /** 角色映射（role_mapping） */
+    interface RoleMapping {
+      id: number
+      /** 来源系统标识：feishu / dingtalk / ... */
+      source: string
+      sourceRole: string
+      canonicalRole: CanonicalRole
+      createdAt: string
+    }
+
+    /** 用户身份（user_identity） */
+    interface UserIdentity {
+      source: string
+      sourceSubject: string
+    }
+
+    /** 用户账号（user_account + 关联数据） */
+    interface AdminUser {
+      id: number
+      platformSubject: string
+      displayName: string
+      /** 1 正常 0 禁用 */
+      status: 0 | 1
+      identities: UserIdentity[]
+      canonicalRoles: CanonicalRole[]
+      grantedBy: string
+      grantedAt: string
+      createdAt: string
+    }
+
+    /** 认证交换响应（POST /api/auth/callback） */
+    interface AuthCallbackResponse {
+      token: string
+      user: {
+        platformSubject: string
+        displayName: string
+      }
+      canonicalRoles: CanonicalRole[]
+    }
+  }
 }
