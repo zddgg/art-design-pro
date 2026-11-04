@@ -35,7 +35,7 @@
  * @module router/guards/beforeEach
  * @author Art Design Pro Team
  */
-import type { Router, RouteLocationNormalized, NavigationGuardNext } from 'vue-router'
+import type { Router, RouteLocationNormalized, RouteLocationRaw } from 'vue-router'
 import { nextTick } from 'vue'
 import NProgress from 'nprogress'
 import { useSettingStore } from '@/store/modules/setting'
@@ -68,6 +68,14 @@ let routeInitFailed = false
 
 // 路由初始化进行中标记，防止并发请求
 let routeInitInProgress = false
+
+/**
+ * 导航守卫的返回决策类型（vue-router 5 return 风格）
+ * - true / undefined：放行
+ * - false：取消导航
+ * - RouteLocationRaw：重定向（可携带 replace: true）
+ */
+type GuardResult = boolean | RouteLocationRaw | undefined
 
 /**
  * 获取 pendingLoading 状态
@@ -105,21 +113,15 @@ export function setupBeforeEachGuard(router: Router): void {
   // 初始化路由注册器
   routeRegistry = new RouteRegistry(router)
 
-  router.beforeEach(
-    async (
-      to: RouteLocationNormalized,
-      from: RouteLocationNormalized,
-      next: NavigationGuardNext
-    ) => {
-      try {
-        await handleRouteGuard(to, from, next, router)
-      } catch (error) {
-        console.error('[RouteGuard] 路由守卫处理失败:', error)
-        closeLoading()
-        next({ name: 'Exception500' })
-      }
+  router.beforeEach(async (to: RouteLocationNormalized): Promise<GuardResult> => {
+    try {
+      return await handleRouteGuard(to, router)
+    } catch (error) {
+      console.error('[RouteGuard] 路由守卫处理失败:', error)
+      closeLoading()
+      return { name: 'Exception500' }
     }
-  )
+  })
 }
 
 /**
@@ -137,12 +139,7 @@ function closeLoading(): void {
 /**
  * 处理路由守卫逻辑
  */
-async function handleRouteGuard(
-  to: RouteLocationNormalized,
-  from: RouteLocationNormalized,
-  next: NavigationGuardNext,
-  router: Router
-): Promise<void> {
+async function handleRouteGuard(to: RouteLocationNormalized, router: Router): Promise<GuardResult> {
   const settingStore = useSettingStore()
   const userStore = useUserStore()
 
@@ -152,20 +149,19 @@ async function handleRouteGuard(
   }
 
   // 1. 检查登录状态
-  if (!handleLoginStatus(to, userStore, next)) {
-    return
+  const loginDecision = handleLoginStatus(to, userStore)
+  if (loginDecision !== true) {
+    return loginDecision
   }
 
   // 2. 检查路由初始化是否已失败（防止死循环）
   if (routeInitFailed) {
     // 已经失败过，直接放行到错误页面，不再重试
     if (to.matched.length > 0) {
-      next()
-    } else {
-      // 未匹配到路由，跳转到 500 页面
-      next({ name: 'Exception500', replace: true })
+      return true
     }
-    return
+    // 未匹配到路由，跳转到 500 页面
+    return { name: 'Exception500', replace: true }
   }
 
   // 3. 处理动态路由注册
@@ -173,39 +169,36 @@ async function handleRouteGuard(
     // 防止并发请求（快速连续导航场景）
     if (routeInitInProgress) {
       // 正在初始化中，等待完成后重新导航
-      next(false)
-      return
+      return false
     }
-    await handleDynamicRoutes(to, next, router)
-    return
+    return await handleDynamicRoutes(to, router)
   }
 
   // 4. 处理根路径重定向
-  if (handleRootPathRedirect(to, next)) {
-    return
+  const rootRedirect = handleRootPathRedirect(to)
+  if (rootRedirect) {
+    return rootRedirect
   }
 
   // 5. 处理已匹配的路由
   if (to.matched.length > 0) {
     setWorktab(to)
     setPageTitle(to)
-    next()
-    return
+    return true
   }
 
   // 6. 未匹配到路由，跳转到 404
-  next({ name: 'Exception404' })
+  return { name: 'Exception404' }
 }
 
 /**
  * 处理登录状态
- * @returns true 表示可以继续，false 表示已处理跳转
+ * @returns true 表示可以继续，RouteLocationRaw 表示重定向到登录页
  */
 function handleLoginStatus(
   to: RouteLocationNormalized,
-  userStore: ReturnType<typeof useUserStore>,
-  next: NavigationGuardNext
-): boolean {
+  userStore: ReturnType<typeof useUserStore>
+): true | RouteLocationRaw {
   // 已登录或访问登录页或静态路由，直接放行
   if (userStore.isLogin || to.path === RoutesAlias.Login || isStaticRoute(to.path)) {
     return true
@@ -213,11 +206,10 @@ function handleLoginStatus(
 
   // 未登录且访问需要权限的页面，跳转到登录页并携带 redirect 参数
   userStore.logOut()
-  next({
+  return {
     name: 'Login',
     query: { redirect: to.fullPath }
-  })
-  return false
+  }
 }
 
 /**
@@ -255,9 +247,8 @@ function isStaticRoute(path: string): boolean {
  */
 async function handleDynamicRoutes(
   to: RouteLocationNormalized,
-  next: NavigationGuardNext,
   router: Router
-): Promise<void> {
+): Promise<GuardResult> {
   // 标记初始化进行中
   routeInitInProgress = true
 
@@ -294,13 +285,12 @@ async function handleDynamicRoutes(
     // 8. 静态路由不依赖菜单权限，初始化后直接恢复目标地址。
     if (isStaticRoute(to.path)) {
       routeInitInProgress = false
-      next({
+      return {
         path: to.path,
         query: to.query,
         hash: to.hash,
         replace: true
-      })
-      return
+      }
     }
 
     // 8. 验证目标路径权限
@@ -323,18 +313,18 @@ async function handleDynamicRoutes(
       console.warn(`[RouteGuard] 用户无权限访问路径: ${to.path}，已跳转到首页`)
 
       // 直接跳转到首页
-      next({
+      return {
         path: validatedPath,
         replace: true
-      })
-    } else {
-      // 有权限，正常导航
-      next({
-        path: to.path,
-        query: to.query,
-        hash: to.hash,
-        replace: true
-      })
+      }
+    }
+
+    // 有权限，正常导航
+    return {
+      path: to.path,
+      query: to.query,
+      hash: to.hash,
+      replace: true
     }
   } catch (error) {
     console.error('[RouteGuard] 动态路由注册失败:', error)
@@ -346,8 +336,7 @@ async function handleDynamicRoutes(
     if (isUnauthorizedError(error)) {
       // 重置状态，允许重新登录后再次初始化
       routeInitInProgress = false
-      next(false)
-      return
+      return false
     }
 
     // 标记初始化失败，防止死循环
@@ -360,7 +349,7 @@ async function handleDynamicRoutes(
     }
 
     // 跳转到 500 页面，使用 replace 避免产生历史记录
-    next({ name: 'Exception500', replace: true })
+    return { name: 'Exception500', replace: true }
   }
 }
 
@@ -394,20 +383,19 @@ export function resetRouterState(delay: number): void {
 
 /**
  * 处理根路径重定向到首页
- * @returns true 表示已处理跳转，false 表示无需跳转
+ * @returns RouteLocationRaw 表示已处理跳转，undefined 表示无需跳转
  */
-function handleRootPathRedirect(to: RouteLocationNormalized, next: NavigationGuardNext): boolean {
+function handleRootPathRedirect(to: RouteLocationNormalized): RouteLocationRaw | undefined {
   if (to.path !== '/') {
-    return false
+    return undefined
   }
 
   const { homePath } = useCommon()
   if (homePath.value && homePath.value !== '/') {
-    next({ path: homePath.value, replace: true })
-    return true
+    return { path: homePath.value, replace: true }
   }
 
-  return false
+  return undefined
 }
 
 /**
