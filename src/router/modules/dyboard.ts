@@ -12,7 +12,7 @@ export const dyboardRoutes: AppRouteRecord = {
   component: '/index/index',
   meta: {
     title: 'menus.dyboard.title',
-    icon: 'ri:layout-dashboard-line',
+    icon: 'ri:dashboard-3-line',
     roles: ['R_SUPER', 'R_ADMIN']
   },
   children: [
