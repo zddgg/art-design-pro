@@ -227,10 +227,10 @@
       "analysis": "分析页",
       "ecommerce": "电子商务"
     },
-    "dyboard": {
+    "dynamicBoard": {
       "title": "动态看板",
       "boardManage": "看板管理",
-      "roleManage": "看板角色"
+      "roleManage": "角色管理"
     },
     "widgets": {
       "title": "组件中心",

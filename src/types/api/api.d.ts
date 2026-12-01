@@ -136,13 +136,13 @@ declare namespace Api {
     >
   }
 
-  /** 动态看板（Dyboard）微前端壳系统 */
-  namespace DyBoard {
+  /** 动态看板（DynamicBoard）微前端壳系统 */
+  namespace DynamicBoard {
     /** 版本状态机 */
     type ReleaseStatus = 'UPLOADING' | 'READY' | 'PUBLISHED' | 'ARCHIVED' | 'FAILED'
 
-    /** 用户侧看板列表项（GET /api/dyboards） */
-    interface DyboardListItem {
+    /** 用户侧看板列表项（GET /api/dynamic-boards） */
+    interface DynamicBoardListItem {
       /** 看板唯一标识 */
       key: string
       /** 看板名称 */
@@ -155,13 +155,13 @@ declare namespace Api {
       version: number
     }
 
-    /** 管理端看板完整配置（GET /admin/api/dyboards） */
-    interface DyboardConfig {
+    /** 系统端看板完整配置（GET /sys/dynamic-boards） */
+    interface DynamicBoardConfig {
       id: number
       key: string
       name: string
       sortOrder: number
-      /** 允许访问的看板角色码（dyboard_role.code），空数组 = 公开 */
+      /** 允许访问的看板角色码（dynamic_board_role.code），空数组 = 公开 */
       allowedRoles: string[]
       enabled: boolean
       /** 当前发布版本号，null = 未发布 */
@@ -174,16 +174,16 @@ declare namespace Api {
     }
 
     /** 看板新建/编辑参数 */
-    type DyboardConfigParams = Partial<
-      Pick<DyboardConfig, 'key' | 'name' | 'sortOrder' | 'allowedRoles' | 'enabled'>
+    type DynamicBoardConfigParams = Partial<
+      Pick<DynamicBoardConfig, 'key' | 'name' | 'sortOrder' | 'allowedRoles' | 'enabled'>
     >
 
-    /** 版本记录（dyboard_release） */
-    interface DyboardRelease {
+    /** 版本记录（dynamic_board_release） */
+    interface DynamicBoardRelease {
       id: number
-      dyboardKey: string
+      dynamicBoardKey: string
       releaseNo: number
-      /** OSS 对象键 dyboards/{dyboard_key}/{release_no}/index.html */
+      /** OSS 对象键 dynamic-boards/{dynamic_board_key}/{release_no}/index.html */
       ossKey: string
       /** SHA-256 内容哈希 */
       contentHash: string
@@ -203,8 +203,8 @@ declare namespace Api {
       warnings: string[]
     }
 
-    /** 看板角色（独立于系统角色，GET /admin/api/dyboards/roles） */
-    interface DyboardRoleItem {
+    /** 看板角色（独立于系统角色，GET /admin/api/dynamic-boards/roles） */
+    interface DynamicBoardRoleItem {
       id: number
       /** 角色码，如 AREA_MANAGER / TEAM_LEADER */
       code: string

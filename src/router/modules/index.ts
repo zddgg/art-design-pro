@@ -1,6 +1,6 @@
 import { AppRouteRecord } from '@/types/router'
 import { dashboardRoutes } from './dashboard'
-import { dyboardRoutes } from './dyboard'
+import { dynamicBoardRoutes } from './dynamic-board'
 // import { templateRoutes } from './template'
 // import { widgetsRoutes } from './widgets'
 // import { examplesRoutes } from './examples'
@@ -16,7 +16,7 @@ import { dyboardRoutes } from './dyboard'
  */
 export const routeModules: AppRouteRecord[] = [
   dashboardRoutes,
-  dyboardRoutes
+  dynamicBoardRoutes
   // templateRoutes,
   // widgetsRoutes,
   // examplesRoutes,

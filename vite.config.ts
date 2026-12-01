@@ -27,12 +27,7 @@ export default ({ mode }: { mode: string }) => {
     server: {
       port: Number(VITE_PORT),
       proxy: {
-        '/api': {
-          target: VITE_API_PROXY_URL,
-          changeOrigin: true
-        },
-        // 管理端接口前缀（/admin/api/**），与 /api 一并代理到后端
-        '/admin': {
+        '/v2/api': {
           target: VITE_API_PROXY_URL,
           changeOrigin: true
         }

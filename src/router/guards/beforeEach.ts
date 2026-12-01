@@ -327,6 +327,7 @@ async function handleDynamicRoutes(
       replace: true
     }
   } catch (error) {
+    console.log(to)
     console.error('[RouteGuard] 动态路由注册失败:', error)
 
     // 关闭 loading

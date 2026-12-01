@@ -227,10 +227,10 @@
       "analysis": "Analysis",
       "ecommerce": "Ecommerce"
     },
-    "dyboard": {
+    "dynamicBoard": {
       "title": "Dynamic Dashboard",
       "boardManage": "Board Management",
-      "roleManage": "Board Roles"
+      "roleManage": "Role Management"
     },
     "widgets": {
       "title": "Components",
